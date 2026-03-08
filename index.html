@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商英语学习 - Day 1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { background: #00d4aa; color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; }
+        .header h1 { font-size: 24px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; }
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .progress { display: flex; justify-content: space-between; margin-bottom: 16px; }
+        .progress-bar { flex: 1; height: 8px; background: #e0e0e0; border-radius: 4px; margin: 0 8px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #00d4aa; transition: width 0.3s; }
+        .question { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: #333; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { padding: 16px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .option:hover { border-color: #00d4aa; background: #f0fffc; }
+        .option.correct { border-color: #00d4aa; background: #e0fff9; }
+        .option.wrong { border-color: #ff4444; background: #ffe0e0; }
+        .btn { background: #00d4aa; color: white; border: none; padding: 16px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .feedback { padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+        .feedback.show { display: block; }
+        .feedback.correct { background: #e0fff9; color: #006644; }
+        .feedback.wrong { background: #ffe0e0; color: #990000; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+        .stat { background: white; padding: 16px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #00d4aa; }
+        .stat-label { font-size: 12px; color: #666; margin-top: 4px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 电商英语学习</h1>
+            <p>Day 1 - 核心指标词汇</p>
+        </div>
+
+        <div id="quiz-section">
+            <div class="card">
+                <div class="progress">
+                    <span>进度</span>
+                    <div class="progress-bar"><div class="progress-fill" id="progress" style="width: 0%"></div></div>
+                    <span id="progress-text">0/10</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>下一题</button>
+            </div>
+        </div>
+
+        <div id="result-section" class="hidden">
+            <div class="card">
+                <h2 style="text-align: center; margin-bottom: 20px;">🎉 今日完成!</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="score">0</div>
+                        <div class="stat-label">得分</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="correct-count">0</div>
+                        <div class="stat-label">正确</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="accuracy">0%</div>
+                        <div class="stat-label">准确率</div>
+                    </div>
+                </div>
+                <button class="btn" onclick="location.reload()" style="margin-top: 20px;">再练一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: '"GMV" 的完整英文是什么？', options: ['Gross Merchandise Value', 'General Market Value', 'Global Sales Volume'], correct: 0, explanation: 'GMV = Gross Merchandise Value（成交总额）' },
+            { q: '"Conversion Rate" 是什么意思？', options: ['转化率', '增长率', '留存率'], correct: 0, explanation: 'Conversion Rate = 转化率' },
+            { q: '"AOV" 代表什么？', options: ['Annual Operating Value', 'Average Order Value', 'Active Online Visitors'], correct: 1, explanation: 'AOV = Average Order Value（客单价）' },
+            { q: '"Retention Rate" 的中文是？', options: ['流失率', '留存率', '增长率'], correct: 1, explanation: 'Retention Rate = 留存率' },
+            { q: '"Churn Rate" 是什么意思？', options: ['转化率', '填充率', '流失率'], correct: 2, explanation: 'Churn Rate = 流失率' },
+            { q: '"CAC" 代表什么？', options: ['Customer Acquisition Cost', 'Customer Active Count', 'Channel Ad Cost'], correct: 0, explanation: 'CAC = Customer Acquisition Cost（获客成本）' },
+            { q: '"LTV" 的完整英文是？', options: ['Long Term Value', 'Life Time Value', 'Large Transaction Value'], correct: 1, explanation: 'LTV = Life Time Value（生命周期价值）' },
+            { q: '"DAU" 是什么意思？', options: ['日活跃用户', '月活跃用户', '周活跃用户'], correct: 0, explanation: 'DAU = Daily Active Users（日活跃用户）' },
+            { q: '"Take Rate" 的中文是？', options: ['增长率', '变现率', '转化率'], correct: 1, explanation: 'Take Rate = 变现率/佣金率' },
+            { q: '"Fill Rate" 代表什么？', options: ['填充率', '完成率', '填充量'], correct: 0, explanation: 'Fill Rate = 填充率（广告）' }
+        ];
+
+        let current = 0, score = 0, correctCount = 0;
+
+        function loadQuestion() {
+            const q = questions[current];
+            document.getElementById('question').textContent = `第 ${current + 1} 题：${q.q}`;
+            document.getElementById('progress').style.width = `${(current / questions.length) * 100}%`;
+            document.getElementById('progress-text').textContent = `${current}/${questions.length}`;
+            
+            const optionsHtml = q.options.map((opt, i) => 
+                `<div class="option" onclick="selectOption(${i})">${opt}</div>`
+            ).join('');
+            document.getElementById('options').innerHTML = optionsHtml;
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function selectOption(index) {
+            const q = questions[current];
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === index) opt.classList.add('wrong');
+            });
+            
+            const feedback = document.getElementById('feedback');
+            if (index === q.correct) {
+                score += 10;
+                correctCount++;
+                feedback.textContent = '✅ 正确！' + q.explanation;
+                feedback.className = 'feedback show correct';
+            } else {
+                feedback.textContent = '❌ 错误。' + q.explanation;
+                feedback.className = 'feedback show wrong';
+            }
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            current++;
+            if (current >= questions.length) {
+                showResult();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct-count').textContent = `${correctCount}/${questions.length}`;
+            document.getElementById('accuracy').textContent = `${Math.round((correctCount / questions.length) * 100)}%`;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
